@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.6] - 2026-11-28
+
+### Build
+
+- **just**: Audit the whole repository with zizmor
+- **just**: Add workflow audit and cargo-deny recipes
+- Pin toolchain and add lint and cargo-deny config
+- **deps**: Refresh cargo lockfile
+
+### CI/CD
+
+- Harden workflows and add zizmor audit
+
+### Documentation
+
+- Describe toolchain pin, audits and recipes
+
 ## [1.1.5] - 2026-11-20
 
 ### Build
@@ -22,6 +39,10 @@ All notable changes to this project will be documented in this file.
 
 - Describe the standardized recipes
 - Move agent instructions from CLAUDE.md to AGENTS.md
+
+### Release
+
+- V1.1.5
 
 ## [1.1.4] - 2026-09-20
 
