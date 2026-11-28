@@ -2,6 +2,7 @@
 name = "pypi-jump-to"
 version = "1.1.5"
 edition = "2024"
+rust-version = "1.96"
 license = "MIT"
 authors = ["Volodymyr Pivoshenko <contact@pivoshenko.dev>"]
 description = "pypi-jump-to (pjt) - a quick navigation tool for the PyPI packages."
@@ -42,3 +43,29 @@ open = "5.3.3"
 [dev-dependencies]
 mockito = "1.7.2"
 tokio-test = "0.4.5"
+
+[lints.rust]
+rust_2018_idioms = { level = "deny", priority = -1 }
+unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "deny"
+unused_qualifications = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+perf = { level = "warn", priority = -1 }
+await_holding_invalid_type = "deny"
+await_holding_lock = "deny"
+dbg_macro = "warn"
+expect_used = "deny"
+float_cmp = "deny"
+panic = "deny"
+redundant_clone = "deny"
+todo = "warn"
+undocumented_unsafe_blocks = "deny"
+unwrap_used = "deny"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+strip = "symbols"
