@@ -15,7 +15,7 @@ Guidance for Claude Code when working in this repository. `AGENTS.md` is a symli
 
 It is a Rust project shipped through PyPI: `maturin` with `bindings = "bin"` packages the compiled `pjt` binary into wheels, so `pyproject.toml` describes packaging only and there is no Python source anywhere in the repo. `uv.lock` exists solely because the project is its own editable root, and it has no Python dependencies to lock.
 
-Edition 2024 - let-chains are used in `src/handlers/metadata.rs`, so a recent stable toolchain is required. There is no async runtime: `ureq` is blocking and the whole program is a single synchronous pass.
+Edition 2024 - let-chains are used in `src/handlers/metadata.rs`. `rust-toolchain.toml` pins Rust 1.96.0 (with `clippy` and `rustfmt`) and `Cargo.toml` sets `rust-version = "1.96"`; rustup installs the pin on first use. There is no async runtime: `ureq` is blocking and the whole program is a single synchronous pass.
 
 Everything goes through `just`; `CONTRIBUTING.md` has the recipe table. Two things it does not cover: the network-dependent tests are `#[ignore]`d and run only under `cargo test -- --ignored`, and `cargo run -- httpx g` is the quickest way to try the CLI locally.
 
