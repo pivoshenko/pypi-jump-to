@@ -17,7 +17,7 @@ It is a Rust project shipped through PyPI: `maturin` with `bindings = "bin"` pac
 
 Edition 2024 - let-chains are used in `src/handlers/metadata.rs`. `rust-toolchain.toml` pins Rust 1.96.0 (with `clippy` and `rustfmt`) and `Cargo.toml` sets `rust-version = "1.96"`; rustup installs the pin on first use. There is no async runtime: `ureq` is blocking and the whole program is a single synchronous pass.
 
-Everything goes through `just`; `CONTRIBUTING.md` has the recipe table. Two things it does not cover: the network-dependent tests are `#[ignore]`d and run only under `cargo test -- --ignored`, and `cargo run -- httpx g` is the quickest way to try the CLI locally.
+Everything goes through `just`; `CONTRIBUTING.md` has the recipe table. Two things it does not cover: the network-dependent tests are `#[ignore]`d and run only under `cargo test -- --ignored`, and `cargo run -- httpx g` is the quickest way to try the CLI locally. To prove a change in the built binary, use the `verify-pjt` skill in `.claude/skills/verify-pjt/`. On macOS it records the URL that `pjt` passes to `/usr/bin/open` and opens no browser. Its `features/` folder has a journey for each destination, the resolution errors, and `--help`.
 
 ## Architecture
 

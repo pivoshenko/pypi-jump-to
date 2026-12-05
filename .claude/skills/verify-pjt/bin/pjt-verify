@@ -1,0 +1,251 @@
+#!/bin/bash
+# Drive the real pjt binary with /usr/bin/open intercepted, and keep the proof
+# Usage: pjt-verify help
+
+set -euo pipefail
+
+SKILL_BIN="$(cd "$(dirname "$0")" && pwd)"
+REPO="$(git -C "$SKILL_BIN" rev-parse --show-toplevel)"
+BASE="$REPO/target/verify-pjt"
+DEAD_PROXY="http://127.0.0.1:9"
+
+die() { echo "pjt-verify: $*" >&2; exit 2; }
+
+usage() {
+    cat <<'EOF'
+pjt-verify launch
+    Build pjt, freeze a copy of the binary and compile the open shim into a new
+    run dir. Prints the run id. Export it as PJT_VERIFY_RUN for every later call
+pjt-verify doctor
+    Read-only check that the run is worth driving. Exit 0 means drive it
+pjt-verify drive <label> [--offline] [--expect-exit N] [--expect-url URL]
+                 [--expect-stdout TEXT] [--expect-stderr TEXT] [--expect-no-open]
+                 -- <pjt args...>
+    Run the frozen pjt under the shim. Writes command, stdout, stderr, exit code,
+    launcher log, opened URL and HTTP status to the evidence dir under <label>.
+    --offline points HTTPS_PROXY at a closed port so any PyPI call fails
+pjt-verify pypi <package>
+    Save info.project_urls from the PyPI JSON API as the second view
+pjt-verify report
+    Print every verdict recorded for the run
+pjt-verify cleanup
+    Delete the run dir (binary copy, shim, scratch). Evidence is kept
+EOF
+}
+
+require_run() {
+    [ -n "${PJT_VERIFY_RUN:-}" ] || die "PJT_VERIFY_RUN is not set. Run 'pjt-verify launch' first"
+    RUN_DIR="$BASE/runs/$PJT_VERIFY_RUN"
+    EVIDENCE="$BASE/evidence/$PJT_VERIFY_RUN"
+    [ -d "$RUN_DIR" ] || die "no run dir at $RUN_DIR. Launch a new run"
+    BIN="$RUN_DIR/pjt"
+    SHIM="$RUN_DIR/open_shim.dylib"
+}
+
+source_digest() {
+    {
+        git -C "$REPO" rev-parse HEAD
+        git -C "$REPO" diff HEAD -- src Cargo.toml Cargo.lock
+        git -C "$REPO" ls-files --others --exclude-standard -- src | while read -r f; do
+            shasum "$REPO/$f"
+        done
+    } | shasum | cut -d' ' -f1
+}
+
+cmd_launch() {
+    [ "$(uname -s)" = Darwin ] || die "the open shim is macOS only. On Linux put a fake xdg-open first on PATH instead (unproven)"
+    local run_id="$(date +%Y%m%d-%H%M%S)-$$"
+    local run_dir="$BASE/runs/$run_id"
+    mkdir -p "$run_dir" "$BASE/evidence/$run_id"
+    (cd "$REPO" && cargo build --bin pjt) >&2
+    cp "$REPO/target/debug/pjt" "$run_dir/pjt"
+    clang -dynamiclib -O2 -o "$run_dir/open_shim.dylib" "$SKILL_BIN/open_shim.c"
+    {
+        echo "run_id=$run_id"
+        echo "git_head=$(git -C "$REPO" rev-parse HEAD)"
+        echo "source_digest=$(source_digest)"
+        echo "binary_sha=$(shasum "$run_dir/pjt" | cut -d' ' -f1)"
+        echo "launched_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    } >"$run_dir/manifest"
+    cp "$run_dir/manifest" "$BASE/evidence/$run_id/manifest"
+    echo "$run_id"
+}
+
+manifest_value() { sed -n "s/^$1=//p" "$RUN_DIR/manifest"; }
+
+cmd_doctor() {
+    require_run
+    local failed=0
+    check() { if [ "$1" = ok ]; then echo "ok    $2"; else echo "FAIL  $2"; failed=1; fi; }
+
+    [ "$(uname -s)" = Darwin ] && check ok "platform is macOS" || check fail "platform is not macOS"
+    [ -x "$BIN" ] && check ok "frozen binary at $BIN" || check fail "frozen binary missing"
+    [ -f "$SHIM" ] && check ok "shim at $SHIM" || check fail "shim missing"
+    [ "$(shasum "$BIN" | cut -d' ' -f1)" = "$(manifest_value binary_sha)" ] \
+        && check ok "binary matches manifest" || check fail "binary changed since launch"
+    [ "$(source_digest)" = "$(manifest_value source_digest)" ] \
+        && check ok "sources unchanged since launch" \
+        || check fail "src or Cargo files changed since launch. The frozen binary is stale, launch a new run"
+
+    local probe="$RUN_DIR/doctor.tsv" out code
+    rm -f "$probe"
+    set +e
+    out="$(PJT_VERIFY_LOG="$probe" DYLD_INSERT_LIBRARIES="$SHIM" "$BIN" --help 2>&1 </dev/null)"
+    code=$?
+    set -e
+    [ "$code" = 0 ] && check ok "pjt --help exits 0" || check fail "pjt --help exited $code"
+    grep -q '^loaded' "$probe" 2>/dev/null \
+        && check ok "shim loads into pjt" \
+        || check fail "shim did not load. A drive would open a real browser"
+    case "$out" in
+        *"pypi-jump-to (pjt)"*) check ok "help banner is pjt" ;;
+        *) check fail "help output is not pjt's" ;;
+    esac
+
+    local status
+    status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 https://pypi.org/pypi/httpx/json 2>/dev/null || true)"
+    if [ "$status" = 200 ]; then
+        echo "ok    pypi.org reachable"
+    else
+        echo "warn  pypi.org returned '$status'. Only --offline journeys are meaningful"
+    fi
+
+    [ "$failed" = 0 ] || { echo "doctor: do not drive this run" >&2; exit 1; }
+    echo "doctor: run $PJT_VERIFY_RUN is ready"
+}
+
+cmd_drive() {
+    require_run
+    [ $# -ge 1 ] || die "drive needs a label"
+    local label="$1"; shift
+    local offline=0 expect_exit="" expect_url="" expect_stdout="" expect_stderr="" expect_no_open=0
+    while [ $# -gt 0 ]; do
+        case "$1" in
+            --offline) offline=1 ;;
+            --expect-exit) expect_exit="$2"; shift ;;
+            --expect-url) expect_url="$2"; shift ;;
+            --expect-stdout) expect_stdout="$2"; shift ;;
+            --expect-stderr) expect_stderr="$2"; shift ;;
+            --expect-no-open) expect_no_open=1 ;;
+            --) shift; break ;;
+            *) die "unknown drive option '$1'" ;;
+        esac
+        shift
+    done
+
+    local dir="$EVIDENCE/$label"
+    [ ! -e "$dir" ] || die "evidence for '$label' already exists at $dir. Pick a new label"
+    mkdir -p "$dir"
+
+    {
+        [ "$offline" = 1 ] && printf 'HTTPS_PROXY=%s ' "$DEAD_PROXY"
+        printf 'pjt'
+        [ $# -eq 0 ] || printf ' %q' "$@"
+        echo
+    } >"$dir/command.txt"
+
+    # DYLD_* is set on the pjt exec itself: macOS strips it whenever exec goes
+    # through a SIP-protected binary such as /usr/bin/env, sh, script or expect
+    local code
+    set +e
+    (
+        if [ "$offline" = 1 ]; then
+            export HTTPS_PROXY="$DEAD_PROXY" HTTP_PROXY="$DEAD_PROXY" ALL_PROXY="$DEAD_PROXY"
+        fi
+        PJT_VERIFY_LOG="$dir/launcher.tsv" DYLD_INSERT_LIBRARIES="$SHIM" \
+            "$BIN" "$@" >"$dir/stdout.txt" 2>"$dir/stderr.txt" </dev/null
+    )
+    code=$?
+    set -e
+    echo "$code" >"$dir/exit_code.txt"
+    touch "$dir/launcher.tsv"
+
+    local url=""
+    url="$(awk -F'\t' '$1 == "/usr/bin/open" { print $NF; exit }' "$dir/launcher.tsv")"
+    [ -z "$url" ] || echo "$url" >"$dir/opened_url.txt"
+
+    local http=""
+    if [ -n "$url" ] && [ "$offline" = 0 ]; then
+        http="$(curl -sS -L -o /dev/null -w '%{http_code}' --max-time 15 "$url" 2>/dev/null || true)"
+        echo "$http" >"$dir/http_status.txt"
+    fi
+
+    local verdict=PASS reasons=""
+    fail() { verdict=FAIL; reasons="$reasons
+  - $1"; }
+    grep -q '^loaded' "$dir/launcher.tsv" || fail "shim did not load, a real browser may have opened"
+    [ "$expect_no_open" = 1 ] || [ "$code" != 0 ] || [ -n "$url" ] \
+        || fail "pjt exited 0 without calling /usr/bin/open"
+    [ -z "$expect_exit" ] || [ "$code" = "$expect_exit" ] || fail "exit $code, expected $expect_exit"
+    [ -z "$expect_url" ] || [ "$url" = "$expect_url" ] || fail "opened '${url:-nothing}', expected '$expect_url'"
+    [ -z "$expect_stdout" ] || grep -qF -- "$expect_stdout" "$dir/stdout.txt" \
+        || fail "stdout lacks '$expect_stdout'"
+    [ -z "$expect_stderr" ] || grep -qF -- "$expect_stderr" "$dir/stderr.txt" \
+        || fail "stderr lacks '$expect_stderr'"
+    [ "$expect_no_open" = 0 ] || [ -z "$url" ] || fail "opened '$url', expected no open call"
+
+    {
+        echo "$verdict $label"
+        echo "command: $(cat "$dir/command.txt")"
+        echo "exit: $code"
+        echo "opened: ${url:-none}"
+        [ -z "$http" ] || echo "http_status: $http"
+        echo "stderr: $(head -c 400 "$dir/stderr.txt" | tr '\n' ' ')"
+        [ -z "$reasons" ] || echo "reasons:$reasons"
+    } | tee "$dir/verdict.txt"
+
+    [ "$verdict" = PASS ]
+}
+
+cmd_pypi() {
+    require_run
+    [ $# -eq 1 ] || die "pypi needs one package name"
+    mkdir -p "$EVIDENCE/pypi"
+    local out="$EVIDENCE/pypi/$1.json" raw status
+    raw="$(mktemp "$RUN_DIR/pypi.XXXXXX")"
+    status="$(curl -sS -o "$raw" -w '%{http_code}' --max-time 15 "https://pypi.org/pypi/$1/json")"
+    if [ "$status" = 200 ]; then
+        jq '{http_status: 200, project_urls: .info.project_urls, home_page: .info.home_page}' "$raw" >"$out"
+    else
+        jq -n --arg s "$status" '{http_status: ($s | tonumber)}' >"$out"
+    fi
+    rm -f "$raw"
+    cat "$out"
+}
+
+cmd_report() {
+    require_run
+    local any=0 v
+    for v in "$EVIDENCE"/*/verdict.txt; do
+        [ -f "$v" ] || continue
+        any=1
+        head -n 1 "$v"
+    done
+    [ "$any" = 1 ] || echo "no verdicts in $EVIDENCE"
+    echo "evidence: $EVIDENCE"
+}
+
+cmd_cleanup() {
+    [ -n "${PJT_VERIFY_RUN:-}" ] || die "PJT_VERIFY_RUN is not set"
+    local run_dir="$BASE/runs/$PJT_VERIFY_RUN" evidence="$BASE/evidence/$PJT_VERIFY_RUN"
+    rm -rf "$run_dir"
+    rmdir "$BASE/runs" 2>/dev/null || true
+    echo "removed $run_dir"
+    if [ -d "$evidence" ]; then
+        echo "evidence kept at $evidence"
+    else
+        echo "pjt-verify: no evidence at $evidence" >&2
+        exit 1
+    fi
+}
+
+case "${1:-help}" in
+    launch) shift; cmd_launch "$@" ;;
+    doctor) shift; cmd_doctor "$@" ;;
+    drive) shift; cmd_drive "$@" ;;
+    pypi) shift; cmd_pypi "$@" ;;
+    report) shift; cmd_report "$@" ;;
+    cleanup) shift; cmd_cleanup "$@" ;;
+    help | -h | --help) usage ;;
+    *) usage >&2; exit 2 ;;
+esac
