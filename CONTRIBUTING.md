@@ -71,8 +71,9 @@ This project uses [`just`](https://github.com/casey/just) as its task runner. Ru
 | `just format-package` | Runs `format` for the package, the only part today |
 | `just lint` | Checks that the workspace is formatted and runs Clippy over every target with warnings denied |
 | `just lint-package` | Runs `lint` for the package, the only part today |
-| `just audit` | Runs `audit-package` and `audit-workflows` |
+| `just audit` | Runs `audit-package`, `audit-leaks`, and `audit-workflows` |
 | `just audit-package` | Checks crate licences, advisories, and banned crates with cargo-deny, then the Python dependencies with uv |
+| `just audit-leaks` | Scans the git history for leaked secrets with betterleaks |
 | `just audit-workflows` | Audits the GitHub Actions workflows with zizmor |
 | `just test` | Runs the test suite across the workspace |
 | `just test-package` | Runs `test` for the package, the only part today |
@@ -96,7 +97,7 @@ Workflows live in `.github/workflows`:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | `ci-package` and `ci-workflows` jobs on `ubuntu-24.04-arm`; `ci-workflows` runs zizmor over the workflows; `ci-package` sets up just and Rust through `dtolnay/rust-toolchain@stable`, which cargo then overrides with the 1.96.0 pin from `rust-toolchain.toml`, over a cached Cargo registry, also sets up cargo-deny and uv, then fetches dependencies, lints, audits, tests and builds the package through the `*-package` recipes; there is no separate package audit job |
+| CI | Push to `main`, pull requests, `workflow_dispatch` | `ci-package`, `ci-leaks`, and `ci-workflows` jobs on `ubuntu-24.04-arm`; `ci-leaks` checks out the full history, installs just and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` runs zizmor over the workflows; `ci-package` sets up just and Rust through `dtolnay/rust-toolchain@stable`, which cargo then overrides with the 1.96.0 pin from `rust-toolchain.toml`, over a cached Cargo registry, also sets up cargo-deny and uv, then fetches dependencies, lints, audits, tests and builds the package through the `*-package` recipes; there is no separate package audit job |
 | Release | `workflow_dispatch` (optional `version` input) | Five chained jobs: `tag` on `ubuntu-24.04-arm` resolves the next version from the `version` input (must be `MAJOR.MINOR.PATCH`) or from the commit history via git-cliff, bumps the version in `Cargo.toml`, refreshes `Cargo.lock`, regenerates `CHANGELOG.md`, then commits and pushes `main` with the new tag and uploads the release notes as the `notes` artifact; `release`, `build-wheels` and `build-sdist` each need `tag` and run in parallel; `release` publishes the GitHub Release with those notes as its body; `build-wheels` builds release wheels with maturin across `ubuntu-latest` (`x86_64`, `aarch64`), `macos-latest` (`x86_64`, `aarch64`) and `windows-latest` (`x64`), uploading each as an artifact; `build-sdist` builds the source distribution on `ubuntu-24.04-arm`; `publish-pypi` needs all four and uploads the collected wheels and sdist to PyPI with uv trusted publishing |
 
 CI must be green before a pull request is merged.
