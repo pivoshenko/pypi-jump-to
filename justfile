@@ -1,11 +1,14 @@
 default:
     @just --list
 
-audit: audit-package audit-workflows
+audit: audit-package audit-leaks audit-workflows
 
 audit-package:
     cargo deny check
     uv audit --preview-features audit-command
+
+audit-leaks:
+    betterleaks git . --no-banner --redact
 
 audit-workflows:
     zizmor .
