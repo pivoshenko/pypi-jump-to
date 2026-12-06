@@ -8,7 +8,7 @@ Guidance for Claude Code when working in this repository. `AGENTS.md` is a symli
 
 - `build_url` in `src/commands/jump.rs` has two match layers. `Homepage` and `Versions` are resolved from the package name alone and are matched in the **outer** `match`, before any network call; every other destination falls into the `_` arm, which fetches PyPI metadata once and then re-matches on the same value in an inner `match` ending in `unreachable!()`. Putting a metadata-free destination in the inner match costs a pointless HTTP round trip; forgetting the arm entirely hits `unreachable!()` and panics at runtime rather than failing to compile
 - `ureq` is pinned to `rustls` with default features off - do not reintroduce default features or a native-TLS backend, it is what keeps the binary dependency-free across the wheel targets
-- never edit `version` in `Cargo.toml` by hand - the `Release` workflow owns it, and `pyproject.toml` declares `dynamic = ["version"]` so the Python package version follows automatically
+- Never edit `version` in `Cargo.toml` by hand - the `Release` workflow owns it, and `pyproject.toml` declares `dynamic = ["version"]` so the Python package version follows automatically
 - HTTP failures are classified by substring-matching the `ureq` error text for `"404"` and `"http status:"`. Any change to `ureq`'s `Display` output silently degrades the "Package not found on PyPI" message into the generic connection error
 
 ## Project Shape
@@ -29,17 +29,17 @@ Module layout:
 - `src/handlers/metadata.rs` - fetches `https://pypi.org/pypi/<package>/json` and extracts URLs out of `info.project_urls`. `Documentation` and `Changelog` get dedicated extractors that walk an ordered list of candidate keys and error when none match; `Github` has its own `extract_github_url`, and `Issues`/`PullRequests`/`Releases`/`Tags` all share `extract_github_path_url`
 - `src/commands/jump.rs` - `build_url` maps a `Destination` to a URL, then `open::that` hands it to the OS
 
-`extract_github_url` trusts a `Source` project URL without checking that it points at github.com, so `Github` happily opens a GitLab `Source`. `extract_github_path_url` re-checks the domain itself and errors with `No GitHub repository found` for anything that is not github.com, so `Issues`/`PullRequests`/`Releases`/`Tags` never emit nonsense paths like `https://gitlab.com/x/y/pulls`.
+`extract_github_url` trusts a `Source` project URL without checking that it points at github.com, so `Github` opens a GitLab `Source` too. `extract_github_path_url` re-checks the domain itself and errors with `No GitHub repository found` for anything that is not github.com, so `Issues`/`PullRequests`/`Releases`/`Tags` never emit nonsense paths like `https://gitlab.com/x/y/pulls`.
 
 ## Adding a Destination
 
 Adding a variant means touching every one of these, in order:
 
 1. `Destination` in `src/handlers/args.rs` - variant, `#[value(alias = "x")]`, and a styled `#[value(help = ...)]` matching the surrounding format
-2. an extractor in `src/handlers/metadata.rs`, unless it reuses `extract_github_path_url`
+2. An extractor in `src/handlers/metadata.rs`, unless it reuses `extract_github_path_url`
 3. `build_url` in `src/commands/jump.rs` - the inner match if the destination needs PyPI metadata, **the outer match if it does not** (see above for what each mistake costs)
-4. the `Available Destinations` list in `README.md`
-5. tests in `tests/`
+4. The `Available Destinations` list in `README.md`
+5. Tests in `tests/`
 
 ## Tests
 
@@ -53,7 +53,7 @@ Each file groups its cases into `#[cfg(test)] mod <topic>_tests { ... }` blocks 
 
 ## Conventions
 
-- every module opens with a `//!` doc comment in the form `//! Module that contains ...` (or `//! Package that contains ...` for a `mod.rs`)
-- in the library modules (`src/handlers/args.rs`, `src/handlers/metadata.rs`, `src/commands/jump.rs`) imports are written as bare module paths and called fully qualified (`handlers::metadata::fetch_pypi_metadata`, `clap::ValueEnum`, `console::style`) rather than importing individual items - match that when editing those files; `src/main.rs` and everything in `tests/` import individual items instead
-- error handling is `Result<T, Box<dyn std::error::Error>>` with human-readable string errors throughout; `metadata.rs` defines a local `type Result<T>` alias for it
+- Every module opens with a `//!` doc comment in the form `//! Module that contains ...` (or `//! Package that contains ...` for a `mod.rs`)
+- In the library modules (`src/handlers/args.rs`, `src/handlers/metadata.rs`, `src/commands/jump.rs`) imports are written as bare module paths and called fully qualified (`handlers::metadata::fetch_pypi_metadata`, `clap::ValueEnum`, `console::style`) rather than importing individual items - match that when editing those files; `src/main.rs` and everything in `tests/` import individual items instead
+- Error handling is `Result<T, Box<dyn std::error::Error>>` with human-readable string errors throughout; `metadata.rs` defines a local `type Result<T>` alias for it
 - `cliff.toml` sets `filter_unconventional = true`, so a commit that does not follow Conventional Commits is silently dropped from the changelog instead of being rejected

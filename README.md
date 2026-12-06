@@ -31,19 +31,19 @@ pjt <package> [destination]
 
 ### Features
 
-A single binary with no external dependencies, thanks to the pure Rust core, so it is fast and uses little memory. You get to the right page in seconds instead of building URLs or searching for them by hand.
+`pjt` is a single Rust binary with no runtime dependencies. It builds the URL from the package name, or reads it from the package's PyPI metadata, and opens it in the default browser.
 
 ### Available Destinations
 
-- `h` → Homepage PyPI (default)
-- `c` → Changelog
-- `d` → Documentation
-- `g` → Source code page (GitHub)
-- `i` → Issues page (GitHub)
-- `p` → Pull requests page (GitHub)
-- `r` → Releases page (GitHub)
-- `t` → Tags page (GitHub)
-- `v` → Version history page (PyPI)
+- `h` - PyPI project page (default)
+- `c` - Changelog
+- `d` - Documentation
+- `g` - Source code page (GitHub)
+- `i` - Issues page (GitHub)
+- `p` - Pull requests page (GitHub)
+- `r` - Releases page (GitHub)
+- `t` - Tags page (GitHub)
+- `v` - Version history page (PyPI)
 
 Omitting the destination takes you to the package page on PyPI as if you used `h`.
 
@@ -63,15 +63,15 @@ pip install pypi-jump-to
 
 `pjt httpx` (no specified destination)
 
-🐙 → https://pypi.org/project/httpx
+Opens https://pypi.org/project/httpx
 
 `pjt fastapi d` (documentation)
 
-🐙 → https://fastapi.tiangolo.com
+Opens https://fastapi.tiangolo.com
 
 `pjt pydantic r` (releases)
 
-🐙 → https://github.com/samuelcolvin/pydantic/releases
+Opens https://github.com/samuelcolvin/pydantic/releases
 
 ## See Also
 

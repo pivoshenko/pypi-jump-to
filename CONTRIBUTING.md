@@ -79,7 +79,7 @@ This project uses [`just`](https://github.com/casey/just) as its task runner. Ru
 | `just test-package` | Runs `test` for the package, the only part today |
 | `just check` | Runs `lint`, `audit`, and `test` in sequence |
 | `just update` | Runs `update-package` |
-| `just update-package` | Bumps every `Cargo.toml` dependency to its latest release, breaking ones included, then refreshes the lockfile; needs `cargo-edit` (`cargo install cargo-edit`) |
+| `just update-package` | Bumps every `Cargo.toml` dependency to its latest release, breaking ones included, then refreshes the lockfile. Needs `cargo-edit` (`cargo install cargo-edit`) |
 | `just refresh` | Runs `install`, `update`, `format`, then `check` |
 
 1. Fork the repository and clone your fork locally
@@ -95,8 +95,8 @@ Workflows live in `.github/workflows`:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | `ci-package`, `ci-leaks`, and `ci-workflows` jobs on `ubuntu-24.04-arm`; `ci-leaks` checks out the full history, installs just and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` runs zizmor over the workflows; `ci-package` sets up just and Rust through `dtolnay/rust-toolchain@stable`, which cargo then overrides with the 1.96.0 pin from `rust-toolchain.toml`, over a cached Cargo registry, also sets up cargo-deny and uv, then fetches dependencies, lints, audits and tests the package through the `*-package` recipes; there is no separate package audit job |
-| Release | `workflow_dispatch` (optional `version` input) | Five chained jobs: `tag` on `ubuntu-24.04-arm` resolves the next version from the `version` input (must be `MAJOR.MINOR.PATCH`) or from the commit history via git-cliff, bumps the version in `Cargo.toml`, refreshes `Cargo.lock`, regenerates `CHANGELOG.md`, then commits and pushes `main` with the new tag and uploads the release notes as the `notes` artifact; `release`, `build-wheels` and `build-sdist` each need `tag` and run in parallel; `release` publishes the GitHub Release with those notes as its body; `build-wheels` builds release wheels with maturin across `ubuntu-latest` (`x86_64`, `aarch64`), `macos-latest` (`x86_64`, `aarch64`) and `windows-latest` (`x64`), uploading each as an artifact; `build-sdist` builds the source distribution on `ubuntu-24.04-arm`; `publish-pypi` needs all four and uploads the collected wheels and sdist to PyPI with uv trusted publishing |
+| CI | Push to `main`, pull requests, `workflow_dispatch` | Runs the `ci-package`, `ci-leaks`, and `ci-workflows` jobs on `ubuntu-24.04-arm`. `ci-leaks` checks out the full history, installs just and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`. `ci-workflows` runs zizmor over the workflows. `ci-package` sets up just and Rust through `dtolnay/rust-toolchain@stable`, which cargo then overrides with the 1.96.0 pin from `rust-toolchain.toml`. It also sets up cargo-deny, uv and a cached Cargo registry, then fetches dependencies, lints, audits and tests the package through the `*-package` recipes. There is no separate package audit job |
+| Release | `workflow_dispatch` (optional `version` input) | Runs five chained jobs. `tag` on `ubuntu-24.04-arm` resolves the next version from the `version` input (must be `MAJOR.MINOR.PATCH`) or from the commit history via git-cliff. It bumps the version in `Cargo.toml`, refreshes `Cargo.lock` and regenerates `CHANGELOG.md`, then commits and pushes `main` with the new tag and uploads the release notes as the `notes` artifact. `release`, `build-wheels` and `build-sdist` each need `tag` and run in parallel. `release` publishes the GitHub Release with those notes as its body. `build-wheels` builds release wheels with maturin across `ubuntu-latest` (`x86_64`, `aarch64`), `macos-latest` (`x86_64`, `aarch64`) and `windows-latest` (`x64`), and uploads each as an artifact. `build-sdist` builds the source distribution on `ubuntu-24.04-arm`. `publish-pypi` needs all four and uploads the collected wheels and sdist to PyPI with uv trusted publishing |
 
 CI must be green before a pull request is merged.
 
@@ -114,7 +114,7 @@ docs/update-sync-flow-diagram
 refactor/mcps-schema-alignment
 ```
 
-A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect much easier.
+Split a branch that covers unrelated changes. One concern per branch keeps review and bisect to a single change.
 
 ### Commits
 
@@ -131,7 +131,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 ```
 
 - **type** - one of the prefixes from the table below
-- **scope** - the module, command, or area being changed (e.g. `sync`, `mcps`, `github`, `landing`, `config`); omit when the change is truly cross-cutting
+- **scope** - the module, command, or area being changed (e.g. `sync`, `mcps`, `github`, `landing`, `config`); omit when the change is cross-cutting
 - **subject** - imperative mood, lowercase, no trailing period, 72 characters or fewer
 - **body** - optional; use it to explain *why*, not *what*; wrap at 72 characters
 
