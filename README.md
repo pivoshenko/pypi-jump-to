@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/pivoshenko/pypi-jump-to">
-    <img alt="pypi-jump-to - Quick navigation tool for PyPI packages" src="https://raw.githubusercontent.com/pivoshenko/pypi-jump-to/main/assets/preview_social_dark.png" width="800" />
+    <img alt="pypi-jump-to - Quick navigation tool for PyPI packages" src="https://raw.githubusercontent.com/pivoshenko/pypi-jump-to/main/assets/preview_social_dark.png" width="640" />
   </a>
 </p>
 
