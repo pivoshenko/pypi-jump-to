@@ -4,7 +4,7 @@
   </a>
 </p>
 
-<p align="left">
+<p align="center">
   <a href="https://pypi.org/project/pypi-jump-to">
     <img alt="Python" src="https://img.shields.io/pypi/pyversions/pypi-jump-to?style=flat-square&logo=python&logoColor=white&color=4856CD&label=Python">
   </a>
