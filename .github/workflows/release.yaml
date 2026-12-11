@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   tag:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: write
     outputs:
@@ -91,7 +91,7 @@ jobs:
 
   release:
     needs: tag
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: write
     steps:
@@ -154,7 +154,7 @@ jobs:
 
   build-sdist:
     needs: tag
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
     steps:
@@ -178,7 +178,7 @@ jobs:
 
   publish-pypi:
     needs: [tag, release, build-wheels, build-sdist]
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
       id-token: write
@@ -190,7 +190,7 @@ jobs:
           merge-multiple: true
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.1.0
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Publish to PyPI
         run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz
