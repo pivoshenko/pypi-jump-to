@@ -6,10 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### Build
 
-- **just**: Audit the whole repository with zizmor
-- **just**: Add workflow audit and cargo-deny recipes
+- [just] Audit the whole repository with zizmor
+- [just] Add workflow audit and cargo-deny recipes
 - Pin toolchain and add lint and cargo-deny config
-- **deps**: Refresh cargo lockfile
+- [deps] Refresh cargo lockfile
 
 ### CI/CD
 
@@ -23,13 +23,13 @@ All notable changes to this project will be documented in this file.
 
 ### Build
 
-- **justfile**: Split recipes into package parts
-- **deps**: Upgrade cargo dependencies
-- **deps**: Sync uv.lock with pyproject.toml
-- **justfile**: Add an audit recipe for known dependency vulnerabilities
-- **justfile**: Build the whole cargo workspace
+- [justfile] Split recipes into package parts
+- [deps] Upgrade cargo dependencies
+- [deps] Sync uv.lock with pyproject.toml
+- [justfile] Add an audit recipe for known dependency vulnerabilities
+- [justfile] Build the whole cargo workspace
 - Standardize just recipes
-- **deps**: Update dependencies
+- [deps] Update dependencies
 
 ### CI/CD
 
@@ -57,8 +57,8 @@ All notable changes to this project will be documented in this file.
 - Update dependencies
 - Update dependencies
 - Update dependencies
-- **deps**: Update dependencies
-- **deps**: Update dependencies
+- [deps] Update dependencies
+- [deps] Update dependencies
 
 ### CI/CD
 
@@ -75,7 +75,7 @@ All notable changes to this project will be documented in this file.
 - Use absolute raw url for logo
 - Rewrite CLAUDE.md from scratch
 - Regenerate CLAUDE.md and add AGENTS.md
-- **release**: Drop trusted publishing header comments
+- [release] Drop trusted publishing header comments
 - Note that releases publish via trusted publishing
 - Add pull request template
 - Regenerate CLAUDE.md
@@ -85,20 +85,20 @@ All notable changes to this project will be documented in this file.
 
 ### Miscellaneous
 
-- **assets**: Drop svg repo attribution comments
+- [assets] Drop svg repo attribution comments
 - Repository housekeeping
 - Symlink AGENTS.md to CLAUDE.md
 - Remove local pull request template
-- **deps**: Update locked dependencies
-- **deps**: Update Cargo.lock
-- **deps**: Update cc to 1.4.2
+- [deps] Update locked dependencies
+- [deps] Update Cargo.lock
+- [deps] Update cc to 1.4.2
 - Update dependency lockfile
 - Add editorconfig
-- **justfile**: Standardize recipes to workspace vocabulary
+- [justfile] Standardize recipes to workspace vocabulary
 
 ### Refactor
 
-- **justfile**: Standardize recipe names and ordering
+- [justfile] Standardize recipe names and ordering
 
 ### Release
 
@@ -108,7 +108,7 @@ All notable changes to this project will be documented in this file.
 
 ### CI/CD
 
-- **release**: Use manylinux_2_28 image for wheel builds
+- [release] Use manylinux_2_28 image for wheel builds
 
 ### Release
 
@@ -118,7 +118,7 @@ All notable changes to this project will be documented in this file.
 
 ### CI/CD
 
-- **release**: Build manylinux wheels via maturin-action
+- [release] Build manylinux wheels via maturin-action
 
 ### Release
 
@@ -136,7 +136,7 @@ All notable changes to this project will be documented in this file.
 
 ### CI/CD
 
-- **workflows**: Align workflows with libs conventions
+- [workflows] Align workflows with libs conventions
 
 ### Documentation
 
@@ -161,14 +161,14 @@ All notable changes to this project will be documented in this file.
 
 - Bump version to 1.1.0
 - Update dependencies
-- **deps**: Bump actions/attest-build-provenance from 3 to 4
-- **deps**: Bump actions/download-artifact from 7 to 8
-- **deps**: Bump crazy-max/ghaction-github-labeler from 5 to 6
-- **deps**: Bump actions/upload-artifact from 6 to 7
-- **deps**: Bump time from 0.3.44 to 0.3.47
-- **deps**: Bump bytes from 1.10.1 to 1.11.1
+- [deps] Bump actions/attest-build-provenance from 3 to 4
+- [deps] Bump actions/download-artifact from 7 to 8
+- [deps] Bump crazy-max/ghaction-github-labeler from 5 to 6
+- [deps] Bump actions/upload-artifact from 6 to 7
+- [deps] Bump time from 0.3.44 to 0.3.47
+- [deps] Bump bytes from 1.10.1 to 1.11.1
 - Update dev dependencies
-- **deps**: Bump serde_json from 1.0.148 to 1.0.149
+- [deps] Bump serde_json from 1.0.148 to 1.0.149
 - Update dev dependencies
 - Update dev dependencies
 - Update dev dependencies
@@ -180,12 +180,12 @@ All notable changes to this project will be documented in this file.
 - Update dependencies
 - Update dependencies
 - Update dependencies
-- **deps**: Bump serde_json from 1.0.142 to 1.0.143
+- [deps] Bump serde_json from 1.0.142 to 1.0.143
 - Update dependencies
 - Update dependencies
 - Update dependencies
 - Update dependencies
-- **deps**: Bump clap from 4.5.40 to 4.5.41
+- [deps] Bump clap from 4.5.40 to 4.5.41
 - Add maturin
 
 ### CI/CD
