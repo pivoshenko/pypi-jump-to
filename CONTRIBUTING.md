@@ -7,7 +7,6 @@
     - [How to Submit an Enhancement](#how-to-submit-an-enhancement)
   - [Code Contributions](#code-contributions)
     - [Local Development](#local-development)
-    - [CI/CD](#cicd)
     - [Branches](#branches)
     - [Commits](#commits)
     - [Pull Requests](#pull-requests)
@@ -35,8 +34,7 @@ Open a bug report and provide the following:
 - Relevant environment details (for example OS, runtime, browser, framework versions)
 - Logs, stack traces, screenshots, or recordings when useful
 
-If the issue is intermittent, describe how often it happens and known triggers.
-If the issue appeared after a change, mention the last known working version or commit if available.
+If the issue is intermittent, describe how often it happens and known triggers. If the issue appeared after a change, mention the last known working version or commit if available.
 
 ## Suggesting Enhancements
 
@@ -59,7 +57,7 @@ Concrete examples, API sketches, UI mockups, or references are helpful when rele
 
 ### Local Development
 
-This repo needs `rustup` and `just`. `rust-toolchain.toml` pins Rust 1.96.0 with `rustfmt` and `clippy`, and rustup installs it on the first `cargo` call.
+This project needs [`rustup`](https://github.com/rust-lang/rustup). `rust-toolchain.toml` pins Rust 1.96.0 with [`rustfmt`](https://github.com/rust-lang/rustfmt) and [Clippy](https://github.com/rust-lang/rust-clippy), and rustup installs it on the first `cargo` call. `just audit` also calls [cargo-deny](https://github.com/EmbarkStudios/cargo-deny), [uv](https://docs.astral.sh/uv), [betterleaks](https://github.com/betterleaks/betterleaks) and [zizmor](https://github.com/zizmorcore/zizmor), so install them before running it.
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
@@ -79,8 +77,10 @@ This project uses [`just`](https://github.com/casey/just) as its task runner. Ru
 | `just test-package` | Runs `test` for the package, the only part today |
 | `just check` | Runs `lint`, `audit`, and `test` in sequence |
 | `just update` | Runs `update-package` |
-| `just update-package` | Bumps every `Cargo.toml` dependency to its latest release, breaking ones included, then refreshes the lockfile. Needs `cargo-edit` (`cargo install cargo-edit`) |
+| `just update-package` | Runs `cargo update`, refreshing `Cargo.lock` to the newest versions the `Cargo.toml` requirements allow |
 | `just refresh` | Runs `install`, `update`, `format`, then `check` |
+
+The network-dependent tests are `#[ignore]`d and run only under `cargo test -- --ignored`, and `cargo run -- httpx g` is the quickest way to try the CLI locally.
 
 1. Fork the repository and clone your fork locally
 2. Create a branch using the naming pattern described below
@@ -89,32 +89,22 @@ This project uses [`just`](https://github.com/casey/just) as its task runner. Ru
 > [!IMPORTANT]
 > Behavioral code changes should include or update tests.
 
-### CI/CD
-
-Workflows live in `.github/workflows`:
-
-| Workflow | Trigger | What it does |
-| --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | Runs the `ci-package`, `ci-leaks`, and `ci-workflows` jobs on `ubuntu-26.04-arm`. `ci-leaks` checks out the full history, installs just and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`. `ci-workflows` runs zizmor over the workflows. `ci-package` sets up just and Rust through `dtolnay/rust-toolchain@stable`, which cargo then overrides with the 1.96.0 pin from `rust-toolchain.toml`. It also sets up cargo-deny, uv and a cached Cargo registry, then fetches dependencies, lints, audits and tests the package through the `*-package` recipes. There is no separate package audit job |
-| Release | `workflow_dispatch` (optional `version` input) | Runs five chained jobs. `tag` on `ubuntu-26.04-arm` resolves the next version from the `version` input (must be `MAJOR.MINOR.PATCH`) or from the commit history via git-cliff. It bumps the version in `Cargo.toml`, refreshes `Cargo.lock` and regenerates `CHANGELOG.md`, then commits and pushes `main` with the new tag and uploads the release notes as the `notes` artifact. `release`, `build-wheels` and `build-sdist` each need `tag` and run in parallel. `release` publishes the GitHub Release with those notes as its body. `build-wheels` builds release wheels with maturin across `ubuntu-latest` (`x86_64`, `aarch64`), `macos-latest` (`x86_64`, `aarch64`) and `windows-latest` (`x64`), and uploads each as an artifact. `build-sdist` builds the source distribution on `ubuntu-26.04-arm`. `publish-pypi` needs all four and uploads the collected wheels and sdist to PyPI with uv trusted publishing |
-
-CI must be green before a pull request is merged.
+What CI runs, and how a release ships, are in [`docs/deployment/ci_cd.md`](docs/deployment/ci_cd.md).
 
 ### Branches
 
-Branch names follow the pattern `<type>/<short-description>` using the same type prefixes as commits.
-The description should be lowercase kebab-case, brief, and specific enough to identify the change at a glance.
+Branch names follow the pattern `<type>/<short-description>` using the same type prefixes as commits. The description should be lowercase kebab-case, brief, and specific enough to identify the change at a glance.
 
 Examples:
 
 ```
-feat/github-token-refresh
-fix/private-repo-archive-auth
-docs/update-sync-flow-diagram
-refactor/mcps-schema-alignment
+feat/sourcehut-destination
+fix/changelog-key-precedence
+docs/update-destination-list
+refactor/github-url-extractors
 ```
 
-Split a branch that covers unrelated changes. One concern per branch keeps review and bisect to a single change.
+A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect much easier.
 
 ### Commits
 
@@ -131,7 +121,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 ```
 
 - **type** - one of the prefixes from the table below
-- **scope** - the module, command, or area being changed (e.g. `sync`, `mcps`, `github`, `landing`, `config`); omit when the change is cross-cutting
+- **scope** - the module, command, or area being changed (e.g. `deps`, `readme`, `just`, `release`, `assets`); omit when the change is truly cross-cutting
 - **subject** - imperative mood, lowercase, no trailing period, 72 characters or fewer
 - **body** - optional; use it to explain *why*, not *what*; wrap at 72 characters
 
@@ -146,19 +136,20 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 | `test`     | Adding, updating, or fixing tests without changing production code                                      |
 | `chore`    | Maintenance tasks that don't affect source code or tests (dependency bumps, config tweaks, .gitignore)  |
 | `ci`       | Changes to CI/CD configuration and scripts (GitHub Actions, workflows, pipelines)                       |
-| `build`    | Changes to the build system or external dependencies (Cargo.toml, build scripts, Makefile)              |
+| `build`    | Changes to the build system or external dependencies (manifests, build scripts, justfile)               |
 | `perf`     | A code change that improves performance without altering functionality                                  |
 | `style`    | Formatting-only changes (whitespace, semicolons, linting) with no logic changes                         |
 | `design`   | Changes to visual or UI design assets and layout                                                        |
 | `revert`   | Reverts a previous commit (reference the reverted commit hash in the body)                              |
+| `release`  | The version and changelog commit the Release workflow creates; never written by hand                    |
 
 **Examples**
 
 ```
-feat(sync): support skills source sub-directory selection
-fix(github): url-encode git refs in API tarball endpoint
-refactor(mcps): align mcps[] schema with skills[]
-docs(config): document browser URL auto-rewriting for --config
+build(deps): bump ureq to the latest release
+docs(readme): document the single-letter destination aliases
+ci(release): attach the sdist to the github release
+build(just): split the audit recipe per tool
 ```
 
 ### Pull Requests
@@ -166,6 +157,7 @@ docs(config): document browser URL auto-rewriting for --config
 - Fill out the pull request template completely
 - Keep the pull request focused and scoped to one change set
 - Ensure tests and checks pass before requesting review
+- CI must be green before a pull request is merged
 - Update documentation when behavior or interfaces change
 - Respond to review feedback and keep the branch up to date with the target branch
 

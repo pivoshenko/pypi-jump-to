@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Guidance for Claude Code when working in this repository. `AGENTS.md` is a symlink to this file.
+Guidance for Claude Code when working in this repository.
 
-`pypi-jump-to` is a Rust CLI that resolves a PyPI package name plus a one-letter destination into a URL and opens it in the default browser. The binary is named `pjt`, the crate and PyPI distribution are both named `pypi-jump-to`. `README.md` has the destination list and usage examples.
+`pypi-jump-to` is a Rust CLI that resolves a [PyPI](https://pypi.org) package name plus a one-letter destination into a URL and opens it in the default browser. The binary is named `pjt`, the crate and PyPI distribution are both named `pypi-jump-to`. `README.md` has the destination list and usage examples.
 
 ## Expensive To Get Wrong
 
@@ -13,11 +13,16 @@ Guidance for Claude Code when working in this repository. `AGENTS.md` is a symli
 
 ## Project Shape
 
-It is a Rust project shipped through PyPI: `maturin` with `bindings = "bin"` packages the compiled `pjt` binary into wheels, so `pyproject.toml` describes packaging only and there is no Python source anywhere in the repo. `uv.lock` exists solely because the project is its own editable root, and it has no Python dependencies to lock.
+It is a Rust project shipped through PyPI: [maturin](https://github.com/PyO3/maturin) with `bindings = "bin"` packages the compiled `pjt` binary into wheels, so `pyproject.toml` describes packaging only and there is no Python source anywhere in the repo. `uv.lock` exists solely because the project is its own editable root, and it has no Python dependencies to lock.
 
-Edition 2024 - let-chains are used in `src/handlers/metadata.rs`. `rust-toolchain.toml` pins Rust 1.96.0 (with `clippy` and `rustfmt`) and `Cargo.toml` sets `rust-version = "1.96"`; rustup installs the pin on first use. There is no async runtime: `ureq` is blocking and the whole program is a single synchronous pass.
+Edition 2024 - let-chains are used in `src/handlers/metadata.rs`. `rust-toolchain.toml` pins Rust 1.96.0 (with `clippy` and [`rustfmt`](https://github.com/rust-lang/rustfmt)) and `Cargo.toml` sets `rust-version = "1.96"`; [rustup](https://github.com/rust-lang/rustup) installs the pin on first use. There is no async runtime: `ureq` is blocking and the whole program is a single synchronous pass.
 
-Everything goes through `just`; `CONTRIBUTING.md` has the recipe table. Two things it does not cover: the network-dependent tests are `#[ignore]`d and run only under `cargo test -- --ignored`, and `cargo run -- httpx g` is the quickest way to try the CLI locally. To prove a change in the built binary, use the `verify-pjt` skill in `.claude/skills/verify-pjt/`. On macOS it records the URL that `pjt` passes to `/usr/bin/open` and opens no browser. Its `features/` folder has a journey for each destination, the resolution errors, and `--help`.
+Everything goes through [`just`](https://github.com/casey/just); `CONTRIBUTING.md` has the recipe table, how to run the network-dependent tests, and how to try the CLI locally. To prove a change in the built binary, use the `verify-pjt` skill in `.claude/skills/verify-pjt/`. On macOS it records the URL that `pjt` passes to `/usr/bin/open` and opens no browser. Its `features/` folder has a journey for each destination, the resolution errors, and `--help`.
+
+## Docs
+
+- `CONTRIBUTING.md` - local setup, the `just` recipe table, and the branch, commit and pull request rules
+- `docs/deployment/ci_cd.md` - the CI and Release workflows: what each job runs and how a release reaches PyPI
 
 ## Architecture
 
@@ -56,4 +61,4 @@ Each file groups its cases into `#[cfg(test)] mod <topic>_tests { ... }` blocks 
 - Every module opens with a `//!` doc comment in the form `//! Module that contains ...` (or `//! Package that contains ...` for a `mod.rs`)
 - In the library modules (`src/handlers/args.rs`, `src/handlers/metadata.rs`, `src/commands/jump.rs`) imports are written as bare module paths and called fully qualified (`handlers::metadata::fetch_pypi_metadata`, `clap::ValueEnum`, `console::style`) rather than importing individual items - match that when editing those files; `src/main.rs` and everything in `tests/` import individual items instead
 - Error handling is `Result<T, Box<dyn std::error::Error>>` with human-readable string errors throughout; `metadata.rs` defines a local `type Result<T>` alias for it
-- `cliff.toml` sets `filter_unconventional = true`, so a commit that does not follow Conventional Commits is silently dropped from the changelog instead of being rejected
+- `cliff.toml` sets `filter_unconventional = true`, so a commit that does not follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) is silently dropped from the changelog instead of being rejected

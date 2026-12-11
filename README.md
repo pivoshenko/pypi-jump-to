@@ -44,7 +44,7 @@ Omitting the destination takes you to the package page on PyPI as if you used `h
 
 ## Installation
 
-Install `pypi-jump-to` with `uv`, `pipx`, or `pip`:
+Install `pypi-jump-to` with [`uv`](https://docs.astral.sh/uv), `pipx`, or `pip`:
 
 ```shell
 uv tool install pypi-jump-to
