@@ -61,24 +61,24 @@ This project needs [`rustup`](https://github.com/rust-lang/rustup). `rust-toolch
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
-| Command | What it does |
-| --- | --- |
-| `just install` | Fetches the Cargo dependencies |
-| `just install-package` | Runs `install` for the package, the only part today |
-| `just format` | Applies Clippy autofixes, then formats the workspace with rustfmt |
-| `just format-package` | Runs `format` for the package, the only part today |
-| `just lint` | Checks that the workspace is formatted and runs Clippy over every target with warnings denied |
-| `just lint-package` | Runs `lint` for the package, the only part today |
-| `just audit` | Runs `audit-package`, `audit-leaks`, and `audit-workflows` |
-| `just audit-package` | Checks crate licences, advisories, and banned crates with cargo-deny, then the Python dependencies with uv |
-| `just audit-leaks` | Scans the git history for leaked secrets with betterleaks |
-| `just audit-workflows` | Audits the GitHub Actions workflows with zizmor |
-| `just test` | Runs the test suite across the workspace |
-| `just test-package` | Runs `test` for the package, the only part today |
-| `just check` | Runs `lint`, `audit`, and `test` in sequence |
-| `just update` | Runs `update-package` |
-| `just update-package` | Runs `cargo update`, refreshing `Cargo.lock` to the newest versions the `Cargo.toml` requirements allow |
-| `just refresh` | Runs `install`, `update`, `format`, then `check` |
+| Command                | What it does                                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `just install`         | Fetches the Cargo dependencies                                                                             |
+| `just install-package` | Runs `install` for the package, the only part today                                                        |
+| `just format`          | Applies Clippy autofixes, then formats the workspace with rustfmt                                          |
+| `just format-package`  | Runs `format` for the package, the only part today                                                         |
+| `just lint`            | Checks that the workspace is formatted and runs Clippy over every target with warnings denied              |
+| `just lint-package`    | Runs `lint` for the package, the only part today                                                           |
+| `just audit`           | Runs `audit-package`, `audit-leaks`, and `audit-workflows`                                                 |
+| `just audit-package`   | Checks crate licences, advisories, and banned crates with cargo-deny, then the Python dependencies with uv |
+| `just audit-leaks`     | Scans the git history for leaked secrets with betterleaks                                                  |
+| `just audit-workflows` | Audits the GitHub Actions workflows with zizmor                                                            |
+| `just test`            | Runs the test suite across the workspace                                                                   |
+| `just test-package`    | Runs `test` for the package, the only part today                                                           |
+| `just check`           | Runs `lint`, `audit`, and `test` in sequence                                                               |
+| `just update`          | Runs `update-package`                                                                                      |
+| `just update-package`  | Runs `cargo update`, refreshing `Cargo.lock` to the newest versions the `Cargo.toml` requirements allow    |
+| `just refresh`         | Runs `install`, `update`, `format`, then `check`                                                           |
 
 The network-dependent tests are `#[ignore]`d and run only under `cargo test -- --ignored`, and `cargo run -- httpx g` is the quickest way to try the CLI locally.
 
@@ -123,7 +123,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 - **type** - one of the prefixes from the table below
 - **scope** - the module, command, or area being changed (e.g. `deps`, `readme`, `just`, `release`, `assets`); omit when the change is truly cross-cutting
 - **subject** - imperative mood, lowercase, no trailing period, 72 characters or fewer
-- **body** - optional; use it to explain *why*, not *what*; wrap at 72 characters
+- **body** - optional; use it to explain _why_, not _what_; wrap at 72 characters
 
 **Type prefixes**
 
