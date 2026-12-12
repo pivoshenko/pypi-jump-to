@@ -15,7 +15,7 @@
   #1f1f1f -> #ffffff  active key letter
   #151515 -> #151515  logo shade and eye, unchanged
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 39 1280 564" width="1280" height="564" font-family="'JetBrainsMono Nerd Font Mono','JetBrainsMono NFM',ui-monospace,Menlo,monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-65 39 1410 564" width="1280" height="512" font-family="'JetBrainsMono Nerd Font Mono','JetBrainsMono NFM',ui-monospace,Menlo,monospace">
   <g transform="translate(936,44) scale(2.2)">
     <path d="M88.07 41.61s31.49-5.44 33.32-3.05s2.29 9.59 1.31 13.66c-.99 4.08-4.65 10.37-15.35 13.33c-8.99 2.48-12.01 2.49-16.66 5.26c-3.71 2.21-9.1 18.11-9.95 20.37s-7.04 11.12-19.99 9.29C48.1 98.67 40.34 86.8 43.02 75.12s45.05-33.51 45.05-33.51z" fill="#b8322f"/>
     <path d="M88.07 41.61s31.49-5.44 33.32-3.05s2.29 9.59 1.31 13.66c-.99 4.08-4.65 10.37-15.35 13.33c-8.99 2.48-12.01 2.49-16.66 5.26c-3.71 2.21-9.1 18.11-9.95 20.37s-7.04 11.12-19.99 9.29C48.1 98.67 40.34 86.8 43.02 75.12s45.05-33.51 45.05-33.51z" fill="#151515" fill-opacity=".42"/>
