@@ -187,7 +187,7 @@ jobs:
           path: dist
 
   publish-pypi:
-    environment: release
+    environment: prod
     needs: [tag, release, build-wheels, build-sdist]
     runs-on: ubuntu-26.04-arm
     permissions:
