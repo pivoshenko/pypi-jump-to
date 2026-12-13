@@ -2,6 +2,60 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.7] - 2026-12-13
+
+### Build
+
+- [deps] Bump dependencies
+- Refresh dependencies
+- Move to python 3.15
+- [deps] Bump serde to 1.0.230 and serde_json to 1.0.157
+- [just] Trim the justfile to the base recipe set
+- [just] Scan git history for leaks with betterleaks
+- [just] Keep update within compatible versions
+
+### CI/CD
+
+- [release] Publish from the prod environment
+- [release] Install git-cliff from a checksummed archive
+- [release] Push with a step-scoped token and pin fetched tools
+- Pin third-party actions to commit SHAs
+- Standardize workflow input descriptions
+- Bump setup-uv to v10.4.2 and runners to the latest images
+- [zizmor] Rename the config to zizmor.yaml
+- Add betterleaks secret scan job
+- [release] Use the runner rustup toolchain
+
+### Design
+
+- [assets] Match the social preview canvas to the other cards
+- [assets] Add the social preview card
+
+### Documentation
+
+- [ci] Describe the hardened release workflow
+- [readme] Drop the license badge and crop the banner
+- Standardize contributing, docs, tool links and badges
+- [readme] Standardize the badge row
+- [readme] Crop the banner canvas to its content
+- [readme] Serve a transparent banner that follows the GitHub theme
+- [changelog] Put scopes in square brackets
+- [readme] Center the badges under the social preview card
+- [readme] Shrink the social preview card
+- Tighten prose and fix stale lines in docs
+- Document the audit-leaks recipe
+- [agents] Add the verify-pjt skill
+
+### Miscellaneous
+
+- Drop comments from workflows and justfiles
+- Format markdown with prettier
+- [changelog] Put scopes in square brackets
+- Match editorconfig blocks to the languages in the repo
+- [editorconfig] Drop the python section
+- [deps] Bump dependencies
+- Align gitignore with github/gitignore templates
+
 ## [1.1.6] - 2026-11-28
 
 ### Build
@@ -18,6 +72,10 @@ All notable changes to this project will be documented in this file.
 ### Documentation
 
 - Describe toolchain pin, audits and recipes
+
+### Release
+
+- V1.1.6
 
 ## [1.1.5] - 2026-11-20
 
